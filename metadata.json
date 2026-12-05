@@ -1,0 +1,6 @@
+{
+  "name": "SignConnect — AI Indian Sign Language & Multilingual Bridge",
+  "description": "Real-time Indian Sign Language (ISL) recognition, speech-to-text, text-to-speech, and multilingual translation platform connecting deaf and hearing individuals.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
