@@ -27,6 +27,18 @@ import {
 
 type ActivePage = 'landing' | 'dashboard' | 'videocall' | 'learning' | 'settings' | 'auth';
 
+const PRIMARY_NAV_ITEMS: Array<{
+  page: Exclude<ActivePage, 'auth'>;
+  label: string;
+  mobileLabel: string;
+}> = [
+  { page: 'landing', label: 'Overview', mobileLabel: 'Overview' },
+  { page: 'dashboard', label: 'Dashboard', mobileLabel: 'Dashboard' },
+  { page: 'videocall', label: 'Live Video Call', mobileLabel: 'Live Call' },
+  { page: 'learning', label: 'ISL Learning', mobileLabel: 'ISL Academy' },
+  { page: 'settings', label: 'Settings', mobileLabel: 'Settings' },
+];
+
 interface UserProfile {
   name: string;
   email: string;
@@ -139,112 +151,81 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      {/* Top Bar Contract: 3 Zones separated by gap-8 (Brand wordmark | 5 single-line nav links | 1 primary CTA) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
-        {/* Zone 1: Single text element wordmark */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90 sm:px-6">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg"
+        >
+          Skip to content
+        </a>
         <button
           type="button"
           onClick={() => setActivePage('landing')}
-          className="font-display text-xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400 whitespace-nowrap shrink-0 cursor-pointer"
+          aria-label="SignConnect overview"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg text-indigo-600 transition hover:text-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400"
         >
-          SignConnect
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <Hand className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="font-display text-xl font-bold tracking-tight">SignConnect</span>
         </button>
 
-        {/* Zone 2: 5 clean single-line text navigation links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <button
-            type="button"
-            onClick={() => setActivePage('landing')}
-            className={`hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'landing' ? 'text-indigo-600 dark:text-white font-semibold underline underline-offset-8' : ''
-            }`}
-          >
-            Overview
-          </button>
-          <button
-            type="button"
-            onClick={() => setActivePage('dashboard')}
-            className={`hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'dashboard' ? 'text-indigo-600 dark:text-white font-semibold underline underline-offset-8' : ''
-            }`}
-          >
-            Dashboard
-          </button>
-          <button
-            type="button"
-            onClick={() => setActivePage('videocall')}
-            className={`hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'videocall' ? 'text-indigo-600 dark:text-white font-semibold underline underline-offset-8' : ''
-            }`}
-          >
-            Live Video Call
-          </button>
-          <button
-            type="button"
-            onClick={() => setActivePage('learning')}
-            className={`hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'learning' ? 'text-indigo-600 dark:text-white font-semibold underline underline-offset-8' : ''
-            }`}
-          >
-            ISL Learning
-          </button>
-          <button
-            type="button"
-            onClick={() => setActivePage('settings')}
-            className={`hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'settings' ? 'text-indigo-600 dark:text-white font-semibold underline underline-offset-8' : ''
-            }`}
-          >
-            Settings
-          </button>
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          {PRIMARY_NAV_ITEMS.map(({ page, label }) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => setActivePage(page)}
+              aria-current={activePage === page ? 'page' : undefined}
+              className={`min-h-10 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                activePage === page
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center">
           <button
             type="button"
             onClick={() => setActivePage('videocall')}
-            className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:px-4"
           >
-            Launch Interpreter Call
+            <Video className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Launch Interpreter Call</span>
+            <span className="sm:hidden">Launch Call</span>
           </button>
         </div>
       </header>
 
-      {/* Mobile Navigation Bar */}
-      <div className="flex md:hidden items-center justify-around border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-2 text-xs font-medium">
-        <button
-          type="button"
-          onClick={() => setActivePage('dashboard')}
-          className={`px-2.5 py-1 rounded ${activePage === 'dashboard' ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-        >
-          Dashboard
-        </button>
-        <button
-          type="button"
-          onClick={() => setActivePage('videocall')}
-          className={`px-2.5 py-1 rounded ${activePage === 'videocall' ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-        >
-          Live Call
-        </button>
-        <button
-          type="button"
-          onClick={() => setActivePage('learning')}
-          className={`px-2.5 py-1 rounded ${activePage === 'learning' ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-        >
-          ISL Academy
-        </button>
-        <button
-          type="button"
-          onClick={() => setActivePage('settings')}
-          className={`px-2.5 py-1 rounded ${activePage === 'settings' ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-        >
-          Settings
-        </button>
-      </div>
+      <nav
+        aria-label="Mobile primary navigation"
+        className="overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+      >
+        <div className="mx-auto flex w-max min-w-full items-center justify-center gap-1">
+          {PRIMARY_NAV_ITEMS.map(({ page, mobileLabel }) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => setActivePage(page)}
+              aria-current={activePage === page ? 'page' : undefined}
+              className={`min-h-10 shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                activePage === page
+                  ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              {mobileLabel}
+            </button>
+          ))}
+        </div>
+      </nav>
 
       {/* Main Content Router */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* 1. LANDING PAGE */}
         {activePage === 'landing' && (
           <div>
