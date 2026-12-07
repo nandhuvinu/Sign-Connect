@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Hand,
   Languages,
+  Play,
   Search,
   Sparkles,
   Video,
@@ -38,6 +39,8 @@ const ISL_ALPHABET_REFERENCE = [
   { letter: 'Y', fingers: 'Thumb and pinky extended outward, middle fingers folded', mode: 'Single-Hand Live CV' },
 ];
 
+const ISLRTC_VIDEO_ID = 'tSkd_R5ODUE';
+
 export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
   preferredLanguage,
   onLanguageChange,
@@ -47,6 +50,7 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeSign, setActiveSign] = useState<ISLSignDefinition>(ISL_DICTIONARY[0]);
   const [practiceCameraOn, setPracticeCameraOn] = useState<boolean>(false);
+  const [featuredVideoPlaying, setFeaturedVideoPlaying] = useState<boolean>(false);
   const [masteredIds, setMasteredIds] = useState<string[]>([]);
   const [lastAttemptMatch, setLastAttemptMatch] = useState<{ matched: boolean; observedGloss: string; confidence: number } | null>(null);
   const activeSignIdRef = useRef(activeSign.id);
@@ -320,19 +324,46 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
                     Official source
                   </span>
                 </div>
-                <div className="aspect-video">
-                  <iframe
-                    src="https://www.youtube-nocookie.com/embed/tSkd_R5ODUE?rel=0&cc_load_policy=1&playsinline=1"
-                    title="Basic Indian Sign Language Course in Self-Learning Mode by ISLRTC"
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="h-full w-full border-0"
-                  />
+                <div className="aspect-video bg-black">
+                  {featuredVideoPlaying ? (
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${ISLRTC_VIDEO_ID}?autoplay=1&rel=0&cc_load_policy=1&playsinline=1`}
+                      title="Basic Indian Sign Language Course in Self-Learning Mode by ISLRTC"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="h-full w-full border-0"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setFeaturedVideoPlaying(true)}
+                      aria-label="Play the ISLRTC Basic Indian Sign Language course video"
+                      className="group relative flex h-full w-full items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
+                    >
+                      <img
+                        src={`https://i.ytimg.com/vi/${ISLRTC_VIDEO_ID}/hqdefault.jpg`}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                      <span className="absolute inset-0 bg-slate-950/25 transition group-hover:bg-slate-950/40" />
+                      <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl transition group-hover:scale-105">
+                        <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
+                      </span>
+                      <span className="sr-only">Play video</span>
+                    </button>
+                  )}
                 </div>
                 <p className="px-4 py-3 text-[11px] leading-relaxed text-slate-400">
-                  This is a general ISL course video, not a demonstration of the selected sign. Sign-specific clips can be added when verified videos are available.
+                  This is a general ISL course video, not a demonstration of the selected sign.{' '}
+                  <a
+                    href={`https://www.youtube.com/watch?v=${ISLRTC_VIDEO_ID}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-indigo-300 underline decoration-indigo-400/50 underline-offset-2 hover:text-indigo-200"
+                  >
+                    Open the lesson on YouTube
+                  </a>
                 </p>
               </section>
 
