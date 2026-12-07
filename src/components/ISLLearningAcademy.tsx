@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ISL_DICTIONARY,
   ISLSignDefinition,
@@ -6,7 +6,18 @@ import {
   SUPPORTED_LANGUAGES,
 } from '../utils/islGestureClassifier';
 import { HandTrackerCanvas } from './HandTrackerCanvas';
-import { BookOpen, CheckCircle2, Volume2, Award, Hand, Sparkles, Search } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  GraduationCap,
+  Hand,
+  Languages,
+  Search,
+  Sparkles,
+  Video,
+  Volume2,
+  X,
+} from 'lucide-react';
 
 interface ISLLearningAcademyProps {
   preferredLanguage: string;
@@ -36,8 +47,13 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeSign, setActiveSign] = useState<ISLSignDefinition>(ISL_DICTIONARY[0]);
   const [practiceCameraOn, setPracticeCameraOn] = useState<boolean>(false);
-  const [masteredIds, setMasteredIds] = useState<string[]>(['hello_namaste']);
+  const [masteredIds, setMasteredIds] = useState<string[]>([]);
   const [lastAttemptMatch, setLastAttemptMatch] = useState<{ matched: boolean; observedGloss: string; confidence: number } | null>(null);
+  const activeSignIdRef = useRef(activeSign.id);
+
+  useEffect(() => {
+    activeSignIdRef.current = activeSign.id;
+  }, [activeSign.id]);
 
   const categories = ['All', 'Greeting', 'Conversation', 'Emergency & Needs', 'Alphabet'];
 
@@ -48,6 +64,7 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
       sign.englishText.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+  const completionPercent = Math.round((masteredIds.length / ISL_DICTIONARY.length) * 100);
 
   const speakPhrase = (text: string, langName: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -59,169 +76,219 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  const handlePracticeGestureRecognized = (result: RecognizedGestureResult) => {
-    const isMatch = result.sign.id === activeSign.id;
+  const handlePracticeGestureRecognized = useCallback((result: RecognizedGestureResult) => {
+    const activeSignId = activeSignIdRef.current;
+    const isMatch = result.sign.id === activeSignId;
     setLastAttemptMatch({
       matched: isMatch,
       observedGloss: result.sign.gloss,
       confidence: result.confidence,
     });
-    if (isMatch && !masteredIds.includes(activeSign.id)) {
-      setMasteredIds((prev) => [...prev, activeSign.id]);
+    if (isMatch) {
+      setMasteredIds((prev) => prev.includes(activeSignId) ? prev : [...prev, activeSignId]);
     }
-  };
+  }, []);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
-      {/* Header & Progress Overview */}
-      <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Interactive Indian Sign Language Curriculum</span>
-            <span aria-hidden="true">·</span>
-            <span>Real-Time Webcam Practice Sandbox</span>
-          </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-            ISL Learning Academy & Gesture Sandbox
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            Master foundational Indian Sign Language gestures and alphabet postures with live MediaPipe 21-point hand verification and instant multilingual audio pronunciation.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-3">
-            <Award className="h-5 w-5 text-amber-500 shrink-0" />
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Signs Mastered</div>
-              <div className="font-mono tabular-nums text-base font-bold text-slate-900 dark:text-white">
-                {masteredIds.length} / {ISL_DICTIONARY.length} Verified
-              </div>
+    <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950/40 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-indigo-400/10 blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-indigo-700 dark:border-indigo-400/20 dark:bg-slate-900/80 dark:text-indigo-300">
+              <GraduationCap className="h-4 w-4" />
+              SignConnect Learning Studio
+            </div>
+            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+              Learn Indian Sign Language
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              Explore everyday signs, watch an official ISLRTC lesson, then practise each handshape at your own pace.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 dark:bg-slate-800">
+                <BookOpen className="h-3.5 w-3.5 text-indigo-500" />
+                {ISL_DICTIONARY.length} lessons
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 dark:bg-slate-800">
+                <Languages className="h-3.5 w-3.5 text-indigo-500" />
+                {SUPPORTED_LANGUAGES.length} study languages
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 dark:bg-slate-800">
+                <Hand className="h-3.5 w-3.5 text-indigo-500" />
+                Webcam practice
+              </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
-            <label htmlFor="academy-lang" className="block text-[11px] text-slate-500 dark:text-slate-400">
-              Study Language
+          <div className="grid gap-3 sm:grid-cols-2 xl:min-w-[420px]">
+            <div className="rounded-2xl border border-white bg-white/85 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span>Learning progress</span>
+                <span className="font-mono text-indigo-600 dark:text-indigo-300">{completionPercent}%</span>
+              </div>
+              <div
+                className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                role="progressbar"
+                aria-label="Signs mastered"
+                aria-valuemin={0}
+                aria-valuemax={ISL_DICTIONARY.length}
+                aria-valuenow={masteredIds.length}
+              >
+                <div
+                  className="h-full rounded-full bg-indigo-600 transition-[width]"
+                  style={{ width: `${completionPercent}%` }}
+                />
+              </div>
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                {masteredIds.length} of {ISL_DICTIONARY.length} signs mastered
+              </p>
+            </div>
+
+            <label className="rounded-2xl border border-white bg-white/85 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
+              <span className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Study language</span>
+              <select
+                id="academy-lang"
+                value={preferredLanguage}
+                onChange={(e) => onLanguageChange(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 outline-none transition focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                {SUPPORTED_LANGUAGES.map((language) => (
+                  <option key={language.code} value={language.name}>
+                    {language.name} ({language.nativeName})
+                  </option>
+                ))}
+              </select>
             </label>
-            <select
-              id="academy-lang"
-              value={preferredLanguage}
-              onChange={(e) => onLanguageChange(e.target.value)}
-              className="mt-0.5 bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
-            >
-              {SUPPORTED_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.name} className="bg-slate-900 text-white">
-                  {l.name} ({l.nativeName})
-                </option>
-              ))}
-            </select>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Two-Zone Interactive Sandbox Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left 5 Columns: Filterable ISL Gesture Catalog */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          {/* Search & Segmented Category Filter */}
-          <div className="flex flex-col gap-3">
-            <div className="relative">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <section className="grid items-start gap-6 lg:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)]">
+        <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="border-b border-slate-100 p-5 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Sign library</h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Find a lesson and select it to begin.
+                </p>
+              </div>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {filteredSigns.length}
+              </span>
+            </div>
+
+            <div className="relative mt-4">
+              <label htmlFor="isl-sign-search" className="sr-only">Search signs</label>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
-                type="text"
+                id="isl-sign-search"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search ISL signs or English meaning..."
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                placeholder="Search signs or meanings"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear sign search"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-slate-800"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-              {categories.map((cat) => (
+            <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Filter signs by category">
+              {categories.map((category) => (
                 <button
-                  key={cat}
+                  key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    selectedCategory === cat
+                  aria-pressed={selectedCategory === category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    selectedCategory === category
                       ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
-                  {cat}
+                  {category}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Gesture Cards List */}
-          <div className="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
-            {filteredSigns.map((sign) => {
-              const isSelected = activeSign.id === sign.id;
-              const isMastered = masteredIds.includes(sign.id);
-              return (
-                <div
-                  key={sign.id}
-                  onClick={() => {
-                    setActiveSign(sign);
-                    setLastAttemptMatch(null);
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+          <div className="max-h-[680px] space-y-2 overflow-y-auto p-3" aria-label="ISL lessons">
+            {filteredSigns.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
+                <Search className="mx-auto h-5 w-5 text-slate-400" />
+                <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-200">No signs found</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Try another word or category.</p>
+              </div>
+            ) : (
+              filteredSigns.map((sign) => {
+                const isSelected = activeSign.id === sign.id;
+                const isMastered = masteredIds.includes(sign.id);
+                return (
+                  <button
+                    key={sign.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
                       setActiveSign(sign);
                       setLastAttemptMatch(null);
-                    }
-                  }}
-                  className={`rounded-xl border p-4 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                    <span>{sign.category}</span>
-                    {isMastered && (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Mastered</span>
+                    }}
+                    className={`w-full rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      isSelected
+                        ? 'border-indigo-500 bg-indigo-50 shadow-sm dark:border-indigo-400 dark:bg-indigo-950/40'
+                        : 'border-transparent bg-slate-50 hover:border-slate-200 hover:bg-white dark:bg-slate-950 dark:hover:border-slate-700 dark:hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                          {sign.category}
+                        </span>
+                        <span className="mt-1 block font-display text-sm font-bold text-slate-900 dark:text-white">
+                          {sign.gloss}
+                        </span>
+                        <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
+                          {sign.englishText}
+                        </span>
+                        <span className="mt-2 block text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                          {preferredLanguage}: {sign.translations[preferredLanguage] || sign.englishText}
+                        </span>
                       </span>
-                    )}
-                  </div>
-                  <div className="font-display text-base font-bold text-slate-900 dark:text-white">
-                    {sign.gloss}
-                  </div>
-                  <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                    {sign.englishText}
-                  </div>
-                  <div className="mt-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                    {preferredLanguage}: {sign.translations[preferredLanguage]}
-                  </div>
-                </div>
-              );
-            })}
+                      {isMastered && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Mastered
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
-        </div>
+        </aside>
 
-        {/* Right 7 Columns: Interactive Gesture Detail & Webcam Practice Stage */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div className="space-y-6">
+          <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <header className="flex flex-col gap-4 border-b border-slate-100 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div>
-                <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                  Selected ISL Lesson · {activeSign.category}
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-indigo-600 dark:text-indigo-300">
+                  <Hand className="h-4 w-4" />
+                  {activeSign.category} lesson
                 </div>
-                <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
                   {activeSign.gloss}
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-300">
-                  “{activeSign.englishText}”
-                </p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">“{activeSign.englishText}”</p>
               </div>
-
               <button
                 type="button"
                 onClick={() =>
@@ -230,169 +297,190 @@ export const ISLLearningAcademy: React.FC<ISLLearningAcademyProps> = ({
                     preferredLanguage
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer self-start shrink-0"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
               >
                 <Volume2 className="h-4 w-4" />
-                <span>Pronounce in {preferredLanguage}</span>
+                Hear {preferredLanguage}
               </button>
-            </div>
+            </header>
 
-            {/* Anatomical Finger Articulation Guide + Reference Image */}
-            <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-              <div className="md:col-span-7 space-y-3">
-                <div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                    Hand Posture & Finger Articulation:
+            <div className="grid gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-700">
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300">
+                      <Video className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-xs font-bold text-white">Featured ISLRTC lesson</h3>
+                      <p className="mt-0.5 text-[10px] text-slate-400">Basic Indian Sign Language course</p>
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[10px] font-semibold text-emerald-300">
+                    Official source
+                  </span>
+                </div>
+                <div className="aspect-video">
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/tSkd_R5ODUE?rel=0&cc_load_policy=1&playsinline=1"
+                    title="Basic Indian Sign Language Course in Self-Learning Mode by ISLRTC"
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
+                <p className="px-4 py-3 text-[11px] leading-relaxed text-slate-400">
+                  This is a general ISL course video, not a demonstration of the selected sign. Sign-specific clips can be added when verified videos are available.
+                </p>
+              </section>
+
+              <div className="space-y-4">
+                <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Handshape guide</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                     {activeSign.handShapeInstruction}
                   </p>
-                </div>
-
-                {/* 5-Finger Extension Diagram */}
-                <div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-white mb-2">
-                    Target 5-Finger Extension Pattern:
-                  </div>
-                  <div className="grid grid-cols-5 gap-2">
-                    {['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].map((fingerName, idx) => {
-                      const isExtended = activeSign.fingerPattern[idx] === 1;
+                  <div className="mt-4 grid grid-cols-5 gap-1.5">
+                    {['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].map((fingerName, index) => {
+                      const isExtended = activeSign.fingerPattern[index] === 1;
                       return (
                         <div
                           key={fingerName}
-                          className={`rounded-lg border p-2 text-center ${
+                          className={`rounded-lg border px-1 py-2 text-center ${
                             isExtended
-                              ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-400'
+                              ? 'border-indigo-300 bg-indigo-100 text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-200'
+                              : 'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
                           }`}
                         >
-                          <div className="text-[11px] font-semibold">{fingerName}</div>
-                          <div className="mt-0.5 text-[10px] font-mono">
-                            {isExtended ? 'EXTENDED' : 'FOLDED'}
-                          </div>
+                          <span className="block text-[9px] font-semibold sm:text-[10px]">{fingerName}</span>
+                          <span className="mt-1 block text-[8px] font-bold uppercase tracking-wide">
+                            {isExtended ? 'Open' : 'Fold'}
+                          </span>
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </section>
 
-                {/* Multilingual Translation & Phonetic Transliteration Box */}
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {preferredLanguage} Script & Phonetic Guide:
+                <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 dark:border-indigo-500/20 dark:bg-indigo-950/30">
+                  <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    {preferredLanguage} translation
                   </div>
-                  <div className="mt-0.5 text-base font-bold text-indigo-600 dark:text-indigo-400">
-                    {activeSign.translations[preferredLanguage]}
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 italic">
-                    Pronunciation: {activeSign.transliterations[preferredLanguage]}
-                  </div>
-                </div>
-              </div>
+                  <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">
+                    {activeSign.translations[preferredLanguage] || activeSign.englishText}
+                  </p>
+                  <p className="mt-1 text-xs italic text-slate-600 dark:text-slate-400">
+                    Pronunciation: {activeSign.transliterations[preferredLanguage] || activeSign.englishText}
+                  </p>
+                </section>
 
-              <div className="md:col-span-5">
-                <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900 aspect-[4/3]">
+                <div className="relative aspect-[16/7] overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 dark:border-slate-700">
                   <img
                     src="/src/assets/images/isl_learning_hands_guide_1796469698901.jpg"
-                    alt="Indian Sign Language Hand Articulation Guide"
-                    referrerPolicy="no-referrer"
+                    alt="Illustration of hand articulation for ISL practice"
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 text-xs text-white">
-                    <div className="font-semibold">21-Landmark Geometry Target</div>
-                    <div className="text-[11px] text-slate-300">{activeSign.notes}</div>
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent px-3 pb-3 pt-8 text-xs text-white">
+                    <span className="font-semibold">Practice note</span>
+                    <span className="mt-0.5 block text-[11px] text-slate-200">{activeSign.notes}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Live Practice Feedback Banner */}
             {lastAttemptMatch && (
               <div
-                className={`mt-4 rounded-xl border p-3.5 flex items-center justify-between text-xs ${
+                role="status"
+                className={`mx-5 mb-5 flex items-start gap-2 rounded-xl border p-3.5 text-sm sm:mx-6 ${
                   lastAttemptMatch.matched
-                    ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200'
-                    : 'border-amber-500/40 bg-amber-950/30 text-amber-200'
+                    ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'
+                    : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  {lastAttemptMatch.matched ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                  ) : (
-                    <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
-                  )}
-                  <span>
-                    {lastAttemptMatch.matched
-                      ? `Excellent! You signed ${lastAttemptMatch.observedGloss} accurately with ${lastAttemptMatch.confidence}% confidence. Marked as Mastered!`
-                      : `Detected ${lastAttemptMatch.observedGloss} (${lastAttemptMatch.confidence}%). Adjust your fingers to match the ${activeSign.gloss} pattern above.`}
-                  </span>
-                </div>
+                {lastAttemptMatch.matched ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                ) : (
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+                )}
+                <span>
+                  {lastAttemptMatch.matched
+                    ? `Great practice: ${lastAttemptMatch.observedGloss} matched at ${lastAttemptMatch.confidence}% confidence.`
+                    : `The camera detected ${lastAttemptMatch.observedGloss}. Try adjusting your hand to match ${activeSign.gloss}.`}
+                </span>
               </div>
             )}
 
-            {/* Embedded Live Webcam Practice Stage */}
-            <div className="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Hand className="h-4 w-4 text-indigo-500" />
-                  <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                    Interactive Webcam Practice Mirror
+            <section className="border-t border-slate-100 p-5 dark:border-slate-800 sm:p-6">
+              <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                    Practice this handshape
                   </h3>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Turn on your camera and hold the sign steady for instant feedback.
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPracticeCameraOn((prev) => !prev)}
-                  className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+                  aria-pressed={practiceCameraOn}
+                  onClick={() => setPracticeCameraOn((previous) => !previous)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  {practiceCameraOn ? 'Pause Practice Camera' : 'Start Webcam Practice'}
+                  <Hand className="h-4 w-4 text-indigo-500" />
+                  {practiceCameraOn ? 'Pause camera practice' : 'Start camera practice'}
                 </button>
               </div>
-
               <HandTrackerCanvas
                 cameraEnabled={practiceCameraOn}
-                onToggleCamera={() => setPracticeCameraOn((prev) => !prev)}
+                onToggleCamera={() => setPracticeCameraOn((previous) => !previous)}
                 targetLanguage={preferredLanguage}
                 onGestureRecognized={handlePracticeGestureRecognized}
                 compact
               />
-            </div>
-          </div>
+            </section>
+          </article>
 
-          {/* ISL Alphabet Reference Matrix */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-1">
-              ISL Alphabet & Classifier Architecture Matrix
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              SignConnect combines client-side 30 FPS MediaPipe 21-keypoint geometric recognition for single-hand postures with server-side Gemini Vision verification for two-handed ISL alphabet signs.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+          <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 sm:p-6">
+              <span>
+                <span className="block font-display text-base font-bold text-slate-900 dark:text-white">
+                  ISL fingerspelling reference
+                </span>
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                  Review common alphabet handshapes and how SignConnect practises them.
+                </span>
+              </span>
+              <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {ISL_ALPHABET_REFERENCE.length} letters
+              </span>
+            </summary>
+            <div className="overflow-x-auto border-t border-slate-100 px-5 pb-5 dark:border-slate-800 sm:px-6">
+              <table className="mt-3 w-full min-w-[560px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-3 font-semibold">ISL Sign</th>
-                    <th className="py-2 px-3 font-semibold">Hand & Finger Articulation</th>
-                    <th className="py-2 pl-3 font-semibold text-right">Recognition Pipeline</th>
+                  <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                    <th className="py-2 pr-3 font-semibold">Letter</th>
+                    <th className="px-3 py-2 font-semibold">Handshape</th>
+                    <th className="py-2 pl-3 text-right font-semibold">Practice mode</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {ISL_ALPHABET_REFERENCE.map((item) => (
-                    <tr key={item.letter} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="py-2.5 pr-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                        Letter {item.letter}
+                    <tr key={item.letter}>
+                      <td className="py-2.5 pr-3 font-mono font-bold text-indigo-600 dark:text-indigo-300">
+                        {item.letter}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">{item.fingers}</td>
-                      <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                        {item.mode}
-                      </td>
+                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{item.fingers}</td>
+                      <td className="py-2.5 pl-3 text-right text-slate-500 dark:text-slate-400">{item.mode}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </details>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
