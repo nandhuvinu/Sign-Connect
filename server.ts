@@ -314,7 +314,7 @@ Message: "${text}"`,
           // If switching rooms, clean up previous membership
           if (currentRoomId && currentParticipantId && currentRoomId !== roomId) {
             const oldRoom = rooms.get(currentRoomId);
-            if (oldRoom) {
+            if (oldRoom?.participants.get(currentParticipantId)?.ws === ws) {
               oldRoom.participants.delete(currentParticipantId);
               broadcastToRoom(currentRoomId, {
                 type: 'room:peer-left',
@@ -471,7 +471,7 @@ Message: "${text}"`,
     ws.on('close', () => {
       if (currentRoomId && currentParticipantId) {
         const room = rooms.get(currentRoomId);
-        if (room) {
+        if (room?.participants.get(currentParticipantId)?.ws === ws) {
           room.participants.delete(currentParticipantId);
           const participantList = serializeParticipants(room);
           broadcastToRoom(currentRoomId, {
